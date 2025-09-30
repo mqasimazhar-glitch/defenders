@@ -60,6 +60,7 @@
     <section class="grid">
       <div class="col-12 panel">
         <div id="summary">Loading…</div>
+        <div id="debug" class="muted" style="margin-top:8px;font-size:12px"></div>
       </div>
       <div class="col-12">
         <div id="error" class="error hidden"></div>
@@ -76,8 +77,34 @@
     const errorEl = el('#error');
 
     async function load(){
+      const debug = (msg)=>{ const d=document.querySelector('#debug'); if(d){ d.textContent = `[debug] ${msg}`; } };
       try{
-        const res = await fetch('user.json',{cache:'no-store'});
+        debug('requesting user.json');
+        const res = await fetch('user.json?v='+Date.now(),{cache:'no-store'});
+        debug('response: '+res.status+' '+res.statusText);
+        if(!res.ok) throw new Error(`HTTP ${res.status} — could not load user.json`);
+        const text = await res.text();
+        debug('bytes received: '+text.length);
+        try{
+          const data = JSON.parse(text);
+          render(data);
+        }catch(parseErr){
+          throw new Error('JSON parse error: '+parseErr.message+". First 120 chars: "+text.slice(0,120));
+        }
+      }catch(err){
+        errorEl.textContent = `Failed to load user.json: ${err.message}`;
+        errorEl.classList.remove('hidden');
+        // Fallback: try inline JSON if present
+        try{
+          const inline = document.getElementById('teamData');
+          if(inline && inline.textContent.trim()){
+            const data = JSON.parse(inline.textContent);
+            debug('using inline JSON fallback');
+            render(data);
+          }
+        }catch(e){ /* ignore */ }
+      }
+    }ache:'no-store'});
         if(!res.ok) throw new Error(`HTTP ${res.status} — could not load user.json`);
         const data = await res.json();
         render(data);
@@ -174,4 +201,7 @@
     load();
   </script>
 </body>
+  <script id="teamData" type="application/json"><!--
+    // Optional inline fallback: paste the full user.json here if fetch fails.
+  --></script>
 </html>
