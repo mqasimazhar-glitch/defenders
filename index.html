@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmic Defenders — user.json Viewer</title>
+  <style>
+    :root{
+      --bg:#0b1020;--card:#121933;--text:#e7ecff;--muted:#b9c3ff88;--accent:#7aa2ff;--chip:#1b2550;--good:#17c964;--warn:#f5a524;--bad:#f31260
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#1a2458,transparent),radial-gradient(1000px 500px at 120% 10%,#0e1740,transparent),var(--bg);color:var(--text)}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    header h1{margin:0;font-size:clamp(20px,2.5vw,28px)}
+    .subtitle{opacity:.8}
+    .panel{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid #2a366a;border-radius:16px;padding:16px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .col-12{grid-column:span 12}
+    @media(min-width:700px){.col-6{grid-column:span 6}}
+    .toolbar{display:flex;gap:12px;flex-wrap:wrap}
+    input[type="search"],select{background:#0f1635;border:1px solid #2a366a;color:var(--text);padding:10px 12px;border-radius:12px;outline:none;min-width:220px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
+    .card{background:var(--card);border:1px solid #2a366a;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h3{margin:0 0 6px 0;font-size:18px}
+    .muted{color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chip{background:var(--chip);border:1px solid #2a366a;color:var(--text);padding:4px 10px;border-radius:999px;font-size:12px}
+    .kvs{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:6px;margin:10px 0}
+    .kvs dt{opacity:.8}
+    .kvs dd{margin:0}
+    .footer-note{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+    .status{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid #2a366a;background:#0f1635;display:inline-block}
+    .status[data-status="Active"]{border-color:#1e7b4e}
+    .pill{display:inline-flex;gap:8px;align-items:center}
+    .hidden{display:none}
+    .error{background:#2b1130;border:1px solid #62224f;padding:12px;border-radius:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 id="teamTitle">Team</h1>
+        <div class="subtitle" id="hq"></div>
+      </div>
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Search name, role, species, planet…" />
+        <select id="sort">
+          <option value="name">Sort: Name</option>
+          <option value="role">Sort: Role</option>
+          <option value="species">Sort: Species</option>
+          <option value="missions">Sort: Missions Completed</option>
+          <option value="status">Sort: Status</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="col-12 panel">
+        <div id="summary">Loading…</div>
+      </div>
+      <div class="col-12">
+        <div id="error" class="error hidden"></div>
+        <div id="cards" class="cards"></div>
+      </div>
+    </section>
+
+    <p class="footer-note">This page expects <code>user.json</code> in the same folder. Serve via a local web server (e.g., <code>python -m http.server</code>) to avoid browser file access restrictions.</p>
+  </div>
+
+  <script>
+    const el = (sel) => document.querySelector(sel);
+    const cardsEl = el('#cards');
+    const errorEl = el('#error');
+
+    async function load(){
+      try{
+        const res = await fetch('user.json',{cache:'no-store'});
+        if(!res.ok) throw new Error(`HTTP ${res.status} — could not load user.json`);
+        const data = await res.json();
+        render(data);
+      }catch(err){
+        errorEl.textContent = `Failed to load user.json: ${err.message}`;
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function render(team){
+      const members = team.Members || [];
+      el('#teamTitle').textContent = team.TeamName || 'Team';
+      el('#hq').textContent = `HQ: ${team.Headquarters || 'Unknown'}`;
+
+      const total = team.TotalMissionsCompleted ?? members.reduce((a,m)=>a+(m.MissionsCompleted||0),0);
+      el('#summary').innerHTML = `
+        <strong>Total members:</strong> ${members.length} &nbsp;•&nbsp;
+        <strong>Total missions completed:</strong> ${total} &nbsp;•&nbsp;
+        <strong>Primary Nemesis:</strong> ${team.PrimaryNemesis || '—'}
+      `;
+
+      const state = { members };
+      const qInput = el('#q');
+      const sortSel = el('#sort');
+
+      function apply(){
+        let list = [...state.members];
+        const q = (qInput.value||'').toLowerCase().trim();
+        if(q){
+          list = list.filter(m => [m.Name,m.Role,m.Species,m.HomePlanet]
+            .filter(Boolean)
+            .some(v => String(v).toLowerCase().includes(q)));
+        }
+        switch(sortSel.value){
+          case 'role': list.sort((a,b)=>str(a.Role).localeCompare(str(b.Role))); break;
+          case 'species': list.sort((a,b)=>str(a.Species).localeCompare(str(b.Species))); break;
+          case 'missions': list.sort((a,b)=>(b.MissionsCompleted||0)-(a.MissionsCompleted||0)); break;
+          case 'status': list.sort((a,b)=>str(a.Status).localeCompare(str(b.Status))); break;
+          default: list.sort((a,b)=>str(a.Name).localeCompare(str(b.Name)));
+        }
+        draw(list);
+      }
+
+      function str(v){ return (v==null?'':String(v)); }
+
+      function draw(list){
+        cardsEl.innerHTML = list.map(m=>card(m)).join('');
+      }
+
+      function chips(items){
+        if(!items || !items.length) return '';
+        return `<div class="chips">${items.map(i=>`<span class="chip">${escapeHtml(i)}</span>`).join('')}</div>`;
+      }
+
+      function kv(key,val){
+        return val?`<dt>${key}</dt><dd>${escapeHtml(val)}</dd>`:'';
+      }
+
+      function card(m){
+        return `
+          <article class="card">
+            <h3>${escapeHtml(m.Name || 'Unknown')}</h3>
+            <div class="muted">${escapeHtml(m.Role || m.Model || '')}</div>
+            <div class="kvs">
+              ${kv('Species', m.Species)}
+              ${kv('Age', m.Age)}
+              ${kv('Home', m.HomePlanet || m['Secret Base'])}
+              ${kv('Weakness', m.Weakness)}
+              ${kv('Energy', m.EnergySource)}
+              ${kv('Nemesis', m.Nemesis)}
+            </div>
+            ${chips(m.Skills)}
+            ${chips(m.Gadgets)}
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <span class="status" data-status="${escapeHtml(m.Status || 'Unknown')}">Status: ${escapeHtml(m.Status || 'Unknown')}</span>
+              ${m.MissionsCompleted!=null?`<span class="muted">Missions: ${m.MissionsCompleted}</span>`:''}
+            </div>
+            ${m.FunFact?`<p style="margin-top:10px" class="muted">💡 ${escapeHtml(m.FunFact)}</p>`:''}
+          </article>
+        `;
+      }
+
+      function escapeHtml(s){
+        return String(s).replace(/[&<>"]g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      }
+
+      qInput.addEventListener('input', apply);
+      sortSel.addEventListener('change', apply);
+      apply();
+    }
+
+    load();
+  </script>
+</body>
+</html>

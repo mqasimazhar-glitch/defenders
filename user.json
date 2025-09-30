@@ -1,0 +1,127 @@
+{
+  "TeamName": "The Cosmic Defenders",
+  "Headquarters": "Orbital Station Aegis",
+  "Members": [
+    {
+      "Name": "Zara",
+      "Species": "Robot",
+      "Model": "ZX-9 Quantum Core",
+      "Age": "7 cycles",
+      "Skills": [
+        "Coding",
+        "Flying",
+        "Laser Mapping",
+        "Hologram Projection",
+        "AI Strategy Planning"
+      ],
+      "Secret Base": "Mars",
+      "Weakness": "Magnetism",
+      "FunFact": "Can debug code at the speed of light",
+      "Allies": [
+        { "Name": "Bolt", "Species": "Drone", "Specialty": "Stealth Recon" },
+        { "Name": "Auri", "Species": "Cyborg", "Specialty": "Energy Shielding" }
+      ],
+      "Gadgets": [
+        "Plasma Wing Suit",
+        "Quantum Holo-Tablet",
+        "Gravity Boots",
+        "Solar Blade"
+      ],
+      "MissionsCompleted": 47,
+      "EnergySource": "Fusion Core",
+      "Nemesis": "The Rust King",
+      "Status": "Active"
+    },
+    {
+      "Name": "Orion",
+      "Species": "Human",
+      "Role": "Team Leader / Star Pilot",
+      "Age": 32,
+      "Skills": [
+        "Starship Navigation",
+        "Tactical Combat",
+        "Asteroid Mining Expertise"
+      ],
+      "Weakness": "Severe Vertigo in Zero-G",
+      "FunFact": "Once charted a new hyperspace lane in his sleep",
+      "Gadgets": ["Photon Blaster", "Nano-Armor Suit"],
+      "HomePlanet": "Terra Nova",
+      "Status": "Active"
+    },
+    {
+      "Name": "Vega",
+      "Species": "Alien - Luminari",
+      "Role": "Energy Manipulator",
+      "Age": 140,
+      "Skills": [
+        "Plasma Beam Control",
+        "Solar Energy Absorption",
+        "Healing Light"
+      ],
+      "Weakness": "Loses power without sunlight",
+      "FunFact": "Can illuminate an entire city with a single pulse",
+      "Gadgets": ["Solar Core Amplifier", "Radiant Cloak"],
+      "HomePlanet": "Luma Prime",
+      "Status": "Active"
+    },
+    {
+      "Name": "Nyx",
+      "Species": "Android",
+      "Role": "Stealth & Infiltration Specialist",
+      "Age": "4 cycles",
+      "Skills": [
+        "Cloaking Technology",
+        "Silent Hacking",
+        "Night Vision Sniping"
+      ],
+      "Weakness": "Overheats when cloaked too long",
+      "FunFact": "Can mimic over 300 voices flawlessly",
+      "Gadgets": [
+        "Adaptive Camouflage Suit",
+        "EMP Throwing Blades"
+      ],
+      "HomePlanet": "Constructed on Titan",
+      "Status": "Active"
+    },
+    {
+      "Name": "Kael",
+      "Species": "Cyborg",
+      "Role": "Heavy Weapons & Defense",
+      "Age": 28,
+      "Skills": [
+        "Mecha Engineering",
+        "Plasma Cannon Operation",
+        "Field Fortification"
+      ],
+      "Weakness": "Vulnerable to electric surges",
+      "FunFact": "Can bench-press a shuttle engine",
+      "Gadgets": [
+        "Dual Plasma Cannons",
+        "Reinforced Titan Armor"
+      ],
+      "HomePlanet": "Forge Colony",
+      "Status": "Active"
+    },
+    {
+      "Name": "Lyra",
+      "Species": "Hybrid (Human/Siren)",
+      "Role": "Communications & Recon",
+      "Age": 25,
+      "Skills": [
+        "Sonic Resonance Mapping",
+        "Underwater Navigation",
+        "Language Decoding"
+      ],
+      "Weakness": "High-frequency noises disorient her",
+      "FunFact": "Can communicate with over 200 aquatic species",
+      "Gadgets": [
+        "Sonic Pulse Scanner",
+        "Hydro-Adaptive Suit"
+      ],
+      "HomePlanet": "Aquaelis",
+      "Status": "Active"
+    }
+  ],
+  "TotalMissionsCompleted": 214,
+  "PrimaryNemesis": "The Rust King & The Void Marauders"
+}
